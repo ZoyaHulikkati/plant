@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <!-- ──────────────────────────────────────────────────────────────────────
+       index.html  |  Plant Disease Detection — Main Template
+       Flask renders this at GET /
+       ────────────────────────────────────────────────────────────────────── -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO Meta Tags -->
+  <title>PlantGuard AI — Plant Disease Detection</title>
+  <meta name="description"
+        content="Upload a plant leaf image to instantly detect diseases using AI. Get disease name, confidence score, description and remedies powered by MobileNetV2 deep learning." />
+  <meta name="keywords"
+        content="plant disease detection, AI plant disease, leaf disease classifier, plant health, PlantVillage, MobileNetV2" />
+
+  <!-- Open Graph -->
+  <meta property="og:title"       content="PlantGuard AI — Plant Disease Detection" />
+  <meta property="og:description" content="Detect plant diseases instantly with AI. Upload a leaf image and get diagnosis." />
+  <meta property="og:type"        content="website" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+
+<body>
+<div class="page-wrapper">
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       HEADER
+  ════════════════════════════════════════════════════════════════════════ -->
+  <header>
+    <div class="header-inner">
+
+      <!-- Logo -->
+      <div class="logo">
+        <div class="logo-icon" aria-hidden="true">🌿</div>
+        <div class="logo-text">Plant<span>Guard</span> AI</div>
+      </div>
+
+      <!-- Tab Navigation -->
+      <nav class="nav-tabs" role="tablist" aria-label="Main navigation">
+        <button class="nav-tab active" data-tab="upload"
+                role="tab" aria-selected="true"
+                id="tabUpload">
+          🔍 Diagnose
+        </button>
+        <button class="nav-tab" data-tab="dashboard"
+                role="tab" aria-selected="false"
+                id="tabDashboard">
+          📊 Dashboard
+        </button>
+      </nav>
+
+      <!-- Theme Toggle -->
+      <button class="theme-toggle" id="themeToggle"
+              aria-label="Toggle dark/light mode"
+              title="Toggle Dark Mode">
+        🌙
+      </button>
+
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       MAIN CONTENT
+  ════════════════════════════════════════════════════════════════════════ -->
+  <main>
+    <div class="container">
+
+      <!-- ── UPLOAD TAB ─────────────────────────────────────────────────── -->
+      <section id="uploadSection" role="tabpanel" aria-labelledby="tabUpload">
+
+        <!-- Hero -->
+        <div class="hero">
+          <div class="hero-badge">
+            <span>🤖</span> AI-Powered Plant Health Analysis
+          </div>
+          <h1>Detect Plant Diseases <br /><span class="gradient-text">Instantly with AI</span></h1>
+          <p>
+            Upload a photo of any plant leaf. Our deep learning model identifies
+            diseases across <strong>38 plant-disease categories</strong> and
+            provides actionable remedies in seconds.
+          </p>
+        </div>
+
+        <!-- Upload + Preview Grid -->
+        <div class="upload-section">
+
+          <!-- Left: Drop zone + upload button -->
+          <div class="upload-card">
+            <h2 style="font-size:1.05rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.5rem;">
+              📤 Upload Leaf Image
+            </h2>
+
+            <!-- Drop Zone -->
+            <div class="drop-zone" id="dropZone"
+                 role="button" tabindex="0"
+                 aria-label="Click or drag an image here to upload"
+                 title="Click or drag to upload a plant leaf image">
+              <span class="drop-icon" aria-hidden="true">🍃</span>
+              <div class="drop-title">Drag & Drop your image here</div>
+              <div class="drop-subtitle">or click anywhere to browse files</div>
+              <div class="drop-formats">
+                <span class="format-badge">JPG</span>
+                <span class="format-badge">JPEG</span>
+                <span class="format-badge">PNG</span>
+              </div>
+            </div>
+
+            <!-- Hidden file input -->
+            <input type="file" id="fileInput"
+                   accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                   class="hidden"
+                   aria-label="File upload input" />
+
+            <!-- Browse button -->
+            <button class="upload-btn" id="browseBtn"
+                    aria-label="Browse files to upload">
+              📂 Browse Files
+            </button>
+
+            <!-- Tips -->
+            <div style="margin-top:1.25rem; padding:0.85rem 1rem; background:var(--bg-input); border-radius:var(--radius-md); border:1px solid var(--border);">
+              <p style="font-size:0.8rem; color:var(--text-muted); font-weight:600; margin-bottom:0.4rem;">
+                💡 Tips for best results:
+              </p>
+              <ul style="font-size:0.8rem; color:var(--text-muted); display:flex; flex-direction:column; gap:0.25rem;">
+                <li>• Take clear, well-lit photos of individual leaves</li>
+                <li>• Ensure the leaf fills most of the frame</li>
+                <li>• Avoid blurry or dark images</li>
+                <li>• Max file size: 10 MB</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Right: Preview + Analyze -->
+          <div>
+            <!-- Preview Card (initially hidden) -->
+            <div class="preview-card" id="previewCard">
+              <div class="preview-header">
+                <h3 style="font-size:1rem; display:flex; align-items:center; gap:0.5rem;">
+                  🖼️ Image Preview
+                </h3>
+                <button id="clearBtn"
+                        style="font-size:0.8rem; color:var(--text-muted); background:none; border:none; cursor:pointer; padding:0.2rem 0.5rem;"
+                        aria-label="Clear selected image">
+                  ✕ Clear
+                </button>
+              </div>
+
+              <!-- Image preview area -->
+              <div class="preview-img-wrap">
+                <img id="previewImg" src="" alt="Uploaded plant leaf preview" />
+              </div>
+
+              <!-- File meta info -->
+              <div class="preview-meta">
+                <span class="meta-chip" id="previewName">filename.jpg</span>
+                <span class="meta-chip" id="previewSize">—</span>
+                <span class="meta-chip" id="previewType">—</span>
+              </div>
+
+              <!-- Analyze Button -->
+              <button class="analyze-btn" id="analyzeBtn" disabled
+                      aria-label="Analyze the uploaded plant image for diseases">
+                <span>🔬</span> Analyze Plant Health
+              </button>
+            </div>
+
+            <!-- Placeholder when no image selected -->
+            <div id="noImagePlaceholder"
+                 style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-xl); padding:3rem 1.5rem; text-align:center; backdrop-filter:blur(12px);">
+              <div style="font-size:3.5rem; margin-bottom:1rem;">🌱</div>
+              <p style="font-weight:700; color:var(--text-primary); margin-bottom:0.4rem;">No image selected</p>
+              <p style="color:var(--text-muted); font-size:0.88rem;">Upload a plant leaf photo to get your diagnosis</p>
+            </div>
+          </div>
+
+        </div><!-- /.upload-section -->
+
+        <!-- ── Result Section (dynamically populated) ─────────────────── -->
+        <section class="result-section" id="resultSection" aria-live="polite">
+          <!-- Results injected by app.js → renderResult() -->
+        </section>
+
+        <!-- ── Supported Plants Info ──────────────────────────────────── -->
+        <div style="margin-top:3rem;">
+          <h2 style="text-align:center; margin-bottom:1.5rem;">
+            🌾 Supported Plant Categories
+          </h2>
+          <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:0.75rem;">
+            {% set plants = [
+              ('🍎','Apple'),('🫐','Blueberry'),('🍒','Cherry'),('🌽','Corn'),
+              ('🍇','Grape'),('🍊','Orange'),('🍑','Peach'),('🫑','Pepper'),
+              ('🥔','Potato'),('🍓','Strawberry'),('🌿','Raspberry'),('🟩','Soybean'),
+              ('🥒','Squash'),('🍅','Tomato')
+            ] %}
+            {% for emoji, plant in plants %}
+            <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); padding:0.85rem 0.5rem; text-align:center; backdrop-filter:blur(8px); transition:transform 0.2s; cursor:default;"
+                 onmouseover="this.style.transform='translateY(-3px)'"
+                 onmouseout="this.style.transform=''"
+                 title="{{ plant }}">
+              <div style="font-size:1.8rem; margin-bottom:0.35rem;">{{ emoji }}</div>
+              <div style="font-size:0.78rem; font-weight:700; color:var(--text-secondary);">{{ plant }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+      </section><!-- /#uploadSection -->
+
+
+      <!-- ── DASHBOARD TAB ──────────────────────────────────────────────── -->
+      <section id="dashboardSection" class="dashboard-section hidden"
+               role="tabpanel" aria-labelledby="tabDashboard">
+
+        <div style="margin-bottom:2rem;">
+          <h2>📊 Prediction Dashboard</h2>
+          <p>Track all detections, disease frequencies, and plant health trends.</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">🔬</div>
+            <div class="stat-value" id="statTotal">—</div>
+            <div class="stat-label">Total Analyses</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value" id="statHealthy" style="color:#22c55e">—</div>
+            <div class="stat-label">Healthy Plants</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-value" id="statDiseased" style="color:#ef4444">—</div>
+            <div class="stat-label">Diseased Plants</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">💚</div>
+            <div class="stat-value" id="statHealthRate" style="color:#0ea5e9">—</div>
+            <div class="stat-label">Healthy Rate</div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <!-- Bar chart: Disease frequency -->
+          <div class="chart-card">
+            <h3>🦠 Top Detected Diseases</h3>
+            <div class="chart-canvas-wrap">
+              <canvas id="barChart" role="img" aria-label="Bar chart of disease detections"></canvas>
+            </div>
+          </div>
+
+          <!-- Doughnut chart: Plant distribution -->
+          <div class="chart-card">
+            <h3>🌱 Plant Distribution</h3>
+            <div class="chart-canvas-wrap">
+              <canvas id="doughnutChart" role="img" aria-label="Doughnut chart of plant types analysed"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Predictions Table -->
+        <div class="recent-card">
+          <h3>🕒 Recent Predictions</h3>
+          <div style="overflow-x:auto;">
+            <table class="recent-table" aria-label="Recent prediction history">
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Plant</th>
+                  <th>Diagnosis</th>
+                  <th>Severity</th>
+                  <th>Confidence</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="recentTableBody">
+                <tr>
+                  <td colspan="6" style="text-align:center; padding:2rem; color:var(--text-muted);">
+                    Loading…
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section><!-- /#dashboardSection -->
+
+    </div><!-- /.container -->
+  </main>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       LOADING OVERLAY
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div class="loading-overlay" id="loadingOverlay" role="status" aria-live="assertive">
+    <div class="spinner-ring" aria-hidden="true"></div>
+    <div class="loading-text">Analyzing your plant…</div>
+    <div class="loading-sub">Running deep learning model · Please wait</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       TOAST NOTIFICATIONS
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════════════════════════════════ -->
+  <footer>
+    <span>🌿 PlantGuard AI</span> — Built with Flask &amp; TensorFlow ·
+    Powered by MobileNetV2 · PlantVillage Dataset (38 classes) ·
+    <a href="/health" target="_blank" style="color:var(--accent-1);">API Status</a>
+  </footer>
+
+</div><!-- /.page-wrapper -->
+
+<!-- Main JS (defer for performance) -->
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+
+<!-- Preview card visibility: hide placeholder when image loads -->
+<script>
+  // Show/hide placeholder vs preview card
+  const obs = new MutationObserver(() => {
+    const visible = document.getElementById('previewCard').classList.contains('visible');
+    document.getElementById('noImagePlaceholder').style.display = visible ? 'none' : '';
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    const card = document.getElementById('previewCard');
+    if (card) obs.observe(card, { attributes: true, attributeFilter: ['class'] });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Plant Disease Detection - Python Dependencies
+# Install with: pip install -r requirements.txt
+
+flask>=2.3.0
+flask-cors>=4.0.0
+tensorflow>=2.10.0
+pillow>=9.5.0
+numpy>=1.23.0
+werkzeug>=2.3.0
